@@ -1,0 +1,36 @@
+name: Test, Build and Push Docker Image
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Check required files
+        run: |
+          test -f Dockerfile.site
+          test -s content/index.md
+          echo "All checks passed!"
+
+  build-and-push:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_DONG }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and push Docker image
+        run: |
+          docker build -f Dockerfile.site -t ${{ secrets.DOCKERHUB_DONG }}/study-blog:latest .
+          docker push ${{ secrets.DOCKERHUB_DONG }}/study-blog:latest
